@@ -1,0 +1,11 @@
+**/__pycache__
+**/*.pyc
+tests
+scripts
+.pytest_cache
+.mypy_cache
+.ruff_cache
+dist
+build
+*.egg-info
+.coverage
