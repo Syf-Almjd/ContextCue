@@ -1,0 +1,49 @@
+{
+  "name": "contextcue-client",
+  "version": "0.1.0",
+  "description": "TypeScript client for the ContextCue HTTP API: a deterministic, explainable communication-strategy engine for social robots.",
+  "license": "MIT",
+  "author": "Saifalmajd M H Almassri and Tommaso Valenzano",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && node --test test/",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "contextcue",
+    "social-robots",
+    "knowledge-graph",
+    "explainability",
+    "client"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Syf-Almjd/ContextCue.git",
+    "directory": "packages/contextcue-js"
+  },
+  "homepage": "https://github.com/Syf-Almjd/ContextCue/tree/main/packages/contextcue-js",
+  "bugs": "https://github.com/Syf-Almjd/ContextCue/issues",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
