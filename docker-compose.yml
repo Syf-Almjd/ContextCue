@@ -1,6 +1,10 @@
-# ContextCue local stack. Everything binds to 127.0.0.1 only.
-# Neo4j runs without authentication (NEO4J_AUTH=none) so that no secret is needed
-# anywhere; do not expose these ports beyond this machine.
+# ContextCue local stack: Neo4j plus the HTTP server. Everything binds to
+# 127.0.0.1 only. Neo4j runs without authentication (NEO4J_AUTH=none) so that no
+# secret is needed anywhere; do not expose these ports beyond this machine.
+#
+#   docker compose up -d --build
+#   docker compose exec server contextcue seed
+#   curl -s localhost:8000/health
 name: contextcue
 
 services:
@@ -20,6 +24,20 @@ services:
       timeout: 5s
       retries: 30
       start_period: 10s
+
+  server:
+    build: ./packages/contextcue
+    image: contextcue-server:local
+    environment:
+      CONTEXTCUE_STORE: neo4j
+      CONTEXTCUE_NEO4J_URI: bolt://neo4j:7687
+      # Optional: set CONTEXTCUE_API_TOKEN in your shell to require a bearer token.
+      CONTEXTCUE_API_TOKEN: ${CONTEXTCUE_API_TOKEN:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      neo4j:
+        condition: service_healthy
 
 volumes:
   neo4j-data:
