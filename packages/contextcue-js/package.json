@@ -43,7 +43,7 @@
   "homepage": "https://github.com/Syf-Almjd/ContextCue/tree/main/packages/contextcue-js",
   "bugs": "https://github.com/Syf-Almjd/ContextCue/issues",
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "typescript": "^5.7.0"
   }
 }
