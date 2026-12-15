@@ -7,6 +7,7 @@ that it returns the same decisions as :class:`~contextcue.store.neo4j.Neo4jStore
 
 from __future__ import annotations
 
+import threading
 from collections import defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -35,6 +36,7 @@ class MemoryStore:
         self._nodes: dict[str, tuple[str, dict[str, Any]]] = {}
         self._out: dict[tuple[str, str], set[str]] = defaultdict(set)
         self._rel_props: dict[tuple[str, str, str], dict[str, Any]] = {}
+        self._lock = threading.RLock()
         if doc is not None:
             self.load(doc)
 
@@ -46,8 +48,9 @@ class MemoryStore:
 
     @contextmanager
     def snapshot(self) -> Iterator[None]:
-        """Reads are already consistent in a single process; nothing to do."""
-        yield
+        """Hold the store's lock, so no write lands in the middle of a decision."""
+        with self._lock:
+            yield
 
     # ------------------------------------------------------------------ helpers
 
@@ -176,6 +179,10 @@ class MemoryStore:
     # ------------------------------------------------------------------ enrichment
 
     def add_experience(self, exp: NewExperience) -> bool:
+        with self._lock:
+            return self._add_experience(exp)
+
+    def _add_experience(self, exp: NewExperience) -> bool:
         if exp.id in self._nodes:
             if self._props(exp.id, "Experience") is None:
                 raise UnknownEntityError("Experience", exp.id)
@@ -195,13 +202,18 @@ class MemoryStore:
         return True
 
     def set_robot_states(self, robot_id: str, state_ids: list[str]) -> list[str]:
-        previous = self._targets("IN_STATE", robot_id)
-        self._out[("IN_STATE", robot_id)] = set(state_ids)
-        return previous
+        with self._lock:
+            previous = self._targets("IN_STATE", robot_id)
+            self._out[("IN_STATE", robot_id)] = set(state_ids)
+            return previous
 
     # ------------------------------------------------------------------ administration
 
     def load(self, doc: GraphDocument, *, reset: bool = False) -> None:
+        with self._lock:
+            self._load(doc, reset=reset)
+
+    def _load(self, doc: GraphDocument, *, reset: bool) -> None:
         if self._nodes and not reset:
             raise StoreNotEmptyError("the store already holds data; pass reset=True to replace it")
         self._nodes.clear()
