@@ -2,14 +2,14 @@
 # ContextCue HTTP server. Build from packages/contextcue:
 #   docker build -t contextcue-server packages/contextcue
 
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /src
 RUN pip install --no-cache-dir "build>=1.2"
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN python -m build --wheel --outdir /dist
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     CONTEXTCUE_STORE=neo4j \
