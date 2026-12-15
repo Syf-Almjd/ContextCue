@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">How ContextCue decides</title>
+  <desc id="d">A context goes through three parallel graph queries (emotion, interest, experience), their union is filtered by feasibility rules, ordered by a stable key, and returned as a decision with a trace.</desc>
+  <rect width="960" height="400" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#5b6470" stroke-width="1.6" marker-end="url(#a)">
+    <path d="M168 200 H198 V92 H222"/>
+    <path d="M168 200 H222"/>
+    <path d="M198 200 V308 H222"/>
+    <path d="M402 92 H430 V188 H452"/>
+    <path d="M402 200 H452"/>
+    <path d="M402 308 H430 V212 H452"/>
+    <path d="M552 200 H578"/>
+    <path d="M718 200 H744"/>
+  </g>
+
+  <!-- context -->
+  <rect x="20" y="132" width="148" height="136" rx="10" fill="#f3f4f6" stroke="#9aa3ad"/>
+  <text x="94" y="158" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2933">Context</text>
+  <text x="34" y="184" font-size="12" fill="#3e4c59">event</text>
+  <text x="34" y="204" font-size="12" fill="#3e4c59">user emotion</text>
+  <text x="34" y="224" font-size="12" fill="#3e4c59">robot state</text>
+  <text x="34" y="244" font-size="12" fill="#3e4c59">declined activities</text>
+
+  <!-- pathways -->
+  <rect x="222" y="56" width="180" height="72" rx="10" fill="#e8f0fb" stroke="#4a78b5"/>
+  <text x="312" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#1d3f6e">(i) Emotion</text>
+  <text x="312" y="102" text-anchor="middle" font-size="11.5" fill="#1d3f6e">user: MANAGES</text>
+  <text x="312" y="118" text-anchor="middle" font-size="11.5" fill="#1d3f6e">robot (OCC): MOTIVATES</text>
+
+  <rect x="222" y="164" width="180" height="72" rx="10" fill="#e9f5ec" stroke="#3f8f57"/>
+  <text x="312" y="190" text-anchor="middle" font-size="14" font-weight="600" fill="#1e5a32">(ii) Interest</text>
+  <text x="312" y="210" text-anchor="middle" font-size="11.5" fill="#1e5a32">active interest</text>
+  <text x="312" y="226" text-anchor="middle" font-size="11.5" fill="#1e5a32">TRIGGERS activity</text>
+
+  <rect x="222" y="272" width="180" height="72" rx="10" fill="#fbf1e4" stroke="#b7791f"/>
+  <text x="312" y="298" text-anchor="middle" font-size="14" font-weight="600" fill="#744210">(iii) Experience</text>
+  <text x="312" y="318" text-anchor="middle" font-size="11.5" fill="#744210">same context,</text>
+  <text x="312" y="334" text-anchor="middle" font-size="11.5" fill="#744210">outcome accepted</text>
+
+  <!-- union -->
+  <circle cx="502" cy="200" r="50" fill="#f3f4f6" stroke="#9aa3ad"/>
+  <text x="502" y="196" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Union</text>
+  <text x="502" y="214" text-anchor="middle" font-size="11.5" fill="#3e4c59">candidates</text>
+
+  <!-- feasibility -->
+  <rect x="578" y="112" width="140" height="176" rx="10" fill="#fdecec" stroke="#c0392b"/>
+  <text x="648" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#7b1d14">Feasibility</text>
+  <text x="590" y="162" font-size="11.5" fill="#7b1d14">exclude:</text>
+  <text x="600" y="179" font-size="11" fill="#7b1d14">maladaptive</text>
+  <text x="600" y="195" font-size="11" fill="#7b1d14">missing capability</text>
+  <text x="600" y="211" font-size="11" fill="#7b1d14">state LIMITS complete</text>
+  <text x="600" y="227" font-size="11" fill="#7b1d14">right to decline</text>
+  <text x="590" y="251" font-size="11.5" fill="#7b1d14">caution:</text>
+  <text x="600" y="268" font-size="11" fill="#7b1d14">partial / significant</text>
+
+  <!-- order + decision -->
+  <rect x="744" y="112" width="196" height="176" rx="10" fill="#1f2933" stroke="#1f2933"/>
+  <text x="842" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Stable order → Decision</text>
+  <text x="758" y="164" font-size="11" fill="#d9dee4">1. fewest cautions</text>
+  <text x="758" y="181" font-size="11" fill="#d9dee4">2. most pathways</text>
+  <text x="758" y="198" font-size="11" fill="#d9dee4">3. most event goals served</text>
+  <text x="758" y="215" font-size="11" fill="#d9dee4">4. strategy id</text>
+  <text x="758" y="243" font-size="11.5" fill="#ffffff">chosen · cautions ·</text>
+  <text x="758" y="260" font-size="11.5" fill="#ffffff">alternatives · trace</text>
+
+  <text x="480" y="384" text-anchor="middle" font-size="12" fill="#5b6470">Same context + same graph snapshot → byte-identical decision. No LLM, no randomness.</text>
+</svg>

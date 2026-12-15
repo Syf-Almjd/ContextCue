@@ -72,7 +72,7 @@ All values are lowercase snake_case. **R** marks a required attribute and **O** 
 | **RobotState** | `id` R, `name` R, `category` R ∈ {energy, mobility, availability, communication} |
 | **Event** | `id` R (the event type), `name` R, `actor` R ∈ {user, robot, environment}, `default_context` R ∈ EventContext = {health, daily_living, family, social, leisure, other} |
 | **Emotion** | `id` R (Plutchik name), `intensity` R ∈ {low, medium, high}, `kind` R ∈ {basic, intensity_variant, dyad}: the 32 emotions from the previous assignment (copingAgent) |
-| **CommunicationStrategy** | `id` R, `name` R, `kind` R ∈ {encouragement, reminder, reassurance, suggestion, help_offer, companionship, acknowledgement, check_in, state_disclosure}, `focus` R ∈ {problem, emotion}, `type` R ∈ {adaptive, maladaptive}, `target_activity` O ∈ Activity, `required_capabilities` R ⊆ capabilities, `description` R |
+| **CommunicationStrategy** | `id` R, `name` R, `kind` R ∈ {encouragement, reminder, reassurance, suggestion, help_offer, companionship, acknowledgement, check_in}, `focus` R ∈ {problem, emotion}, `type` R ∈ {adaptive, maladaptive}, `target_activity` O ∈ Activity, `required_capabilities` R ⊆ capabilities, `description` R |
 
 Activity = {gardening, music, reading, walk, video_call_family, medication, hydration, memory_game, rest}. It is a value domain, not a class, because the case study lists exactly eight entities.
 
@@ -100,7 +100,7 @@ Activity = {gardening, music, reading, walk, video_call_family, medication, hydr
 The seed is one robot, "Aria" (assistive_companion, warm), supporting a synthetic older adult. No real user data is used. It contains:
 - three goals (well_being: high, autonomy: high, social_engagement: medium);
 - about 8 interests (gardening, music and reading inherited from the user, plus robot interests), one of them inactive;
-- about 10 event types (requests_help, expresses_sadness, expresses_loneliness, declines_activity, accepts_activity, expresses_boredom, missed_medication, inactive_for_long, robot_battery_low, …);
+- 9 event types (requests_help, expresses_sadness, expresses_loneliness, declines_activity, accepts_activity, expresses_boredom, missed_medication, inactive_for_long, family_visit_cancelled);
 - the 32 emotions with their Plutchik structure;
 - about 20 communication strategies, two of them maladaptive (kept only for why-not explanations, as in the paper);
 - about 6 robot states;
@@ -135,7 +135,7 @@ The seed is one robot, "Aria" (assistive_companion, warm), supporting a syntheti
 
 | # | Deliverable | Acceptance check |
 |---|---|---|
-| M1 | PLAN.md | Committed. You asked for implementation in the same request, so I proceed and you review each milestone's commits |
+| M1 | PLAN.md | Committed first; implementation was requested in the same brief, so each later milestone is reviewed through its commits |
 | M2 | vocabulary, Owlready2 ontology, seed, GraphDocument, MemoryStore + Neo4jStore pathway queries, feasibility incl. decline | `pytest`: the ontology loads with 8 classes and typed properties; admissible values are enforced; the seed populates Neo4j (node and relationship counts); each pathway returns its expected hits; hard-exclude and caution; the decline constraint |
 | M3 | `decide()`, Decision + trace, explain, what_if, enrichment, judge hook, demo with 3 scenarios | tests: determinism (byte-identical JSON twice, and across stores), enrichment changes later decisions, what-if writes nothing; `contextcue demo` prints three decisions and traces |
 | M4 | FastAPI server + OpenAPI, Dockerfile, compose, MCP wrapper, TS client | server tests (TestClient), an import-isolation test (the core never imports server, mcp or fastapi), MCP tool-list test, TS client tests (`node --test`), `docker compose up` + seed + demo against Neo4j |
