@@ -1,0 +1,25 @@
+# ContextCue local stack. Everything binds to 127.0.0.1 only.
+# Neo4j runs without authentication (NEO4J_AUTH=none) so that no secret is needed
+# anywhere; do not expose these ports beyond this machine.
+name: contextcue
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: "none"
+      NEO4J_server_memory_heap_max__size: "512m"
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  neo4j-data:
