@@ -13,10 +13,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from contextcue.store.memory import MemoryStore
 from contextcue.graph import GraphDocument
 from contextcue.seed import seed_graph
 from contextcue.store.base import GraphStore
+from contextcue.store.memory import MemoryStore
 
 if TYPE_CHECKING:
     from contextcue import Engine
