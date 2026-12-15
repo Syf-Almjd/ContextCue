@@ -1,0 +1,31 @@
+# Course material: not ours to redistribute (see PLAN.md §7.15)
+docs/pdfs/
+docs/AIxIA2026_CopingStrategies-*.md
+docs/Case Study 3-*.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node
+node_modules/
+packages/contextcue-js/dist/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local env
+.env
