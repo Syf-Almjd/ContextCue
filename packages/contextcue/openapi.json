@@ -1,0 +1,2176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ContextCue",
+    "description": "ContextCue chooses how a social robot should respond (its communication strategy)\nfrom a structured context: what happened, the user's detected emotion, and the\nrobot's own state. It is deterministic: the same context on the same graph always\nreturns the same decision, with a full explanation trace. It does not process\nlanguage and does not write the robot's reply.\n",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Health",
+        "description": "Liveness: the process is up. Does not touch the graph.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decide": {
+      "post": {
+        "tags": [
+          "decide"
+        ],
+        "summary": "Decide",
+        "description": "Choose a communication strategy for the context, with the full explanation trace.",
+        "operationId": "decide_v1_decide_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Context"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/explain": {
+      "post": {
+        "tags": [
+          "decide"
+        ],
+        "summary": "Explain",
+        "description": "Why (or why not) one strategy for the context.",
+        "operationId": "explain_v1_explain_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Explanation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/what-if": {
+      "post": {
+        "tags": [
+          "decide"
+        ],
+        "summary": "What If",
+        "description": "The decision for the context and for the context with changes. Writes nothing.",
+        "operationId": "what_if_v1_what_if_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIf"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/experiences": {
+      "post": {
+        "tags": [
+          "enrichment"
+        ],
+        "summary": "Record Experience",
+        "description": "Archive a finished interaction as an Experience. 201 when created, 200 when it already existed.",
+        "operationId": "record_experience_v1_experiences_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperienceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperienceRecorded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/robots/{robot_id}/state": {
+      "put": {
+        "tags": [
+          "enrichment"
+        ],
+        "summary": "Update State",
+        "description": "Replace the robot's active states.",
+        "operationId": "update_state_v1_robots__robot_id__state_put",
+        "parameters": [
+          {
+            "name": "robot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Robot Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotStateResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/robots/{robot_id}": {
+      "get": {
+        "tags": [
+          "graph"
+        ],
+        "summary": "Get Robot",
+        "description": "The robot's identity, capabilities and current states.",
+        "operationId": "get_robot_v1_robots__robot_id__get",
+        "parameters": [
+          {
+            "name": "robot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Robot Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schema": {
+      "get": {
+        "tags": [
+          "graph"
+        ],
+        "summary": "Schema",
+        "description": "The ontology: classes, attributes with admissible values, relationships.",
+        "operationId": "schema_v1_schema_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Schema V1 Schema Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An id in the request is not in the graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong bearer token (only when a token is configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Activity": {
+        "type": "string",
+        "enum": [
+          "gardening",
+          "music",
+          "reading",
+          "walk",
+          "video_call_family",
+          "medication",
+          "hydration",
+          "memory_game",
+          "rest"
+        ],
+        "title": "Activity"
+      },
+      "Candidate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "focus": {
+            "type": "string",
+            "title": "Focus"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "target_activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Activity"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "caution",
+              "excluded"
+            ],
+            "title": "Verdict"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank",
+            "description": "1-based rank among feasible strategies; null when excluded."
+          },
+          "pathways": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "emotion",
+                "interest",
+                "experience"
+              ]
+            },
+            "type": "array",
+            "title": "Pathways"
+          },
+          "concerned_goals_served": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Concerned Goals Served"
+          },
+          "cautions": {
+            "items": {
+              "$ref": "#/components/schemas/RuleFiring"
+            },
+            "type": "array",
+            "title": "Cautions"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/RuleFiring"
+            },
+            "type": "array",
+            "title": "Exclusions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "kind",
+          "focus",
+          "type",
+          "target_activity",
+          "verdict",
+          "rank",
+          "pathways",
+          "concerned_goals_served",
+          "cautions",
+          "exclusions"
+        ],
+        "title": "Candidate",
+        "description": "A strategy that one of the pathways proposed, with its verdict."
+      },
+      "Context": {
+        "properties": {
+          "robot_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Robot Id",
+            "description": "Id of the Robot in the graph."
+          },
+          "event": {
+            "$ref": "#/components/schemas/EventInput"
+          },
+          "user_emotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Emotion",
+            "description": "The user's detected emotion: one of the 32 Plutchik emotions."
+          },
+          "robot_emotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robot Emotion",
+            "description": "The robot's own emotion. Omit it to derive it from the event (OCC appraisal, ELICITS)."
+          },
+          "robot_states": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robot States",
+            "description": "Active RobotState ids. Omit to use the robot's stored state (IN_STATE)."
+          },
+          "declined_activities": {
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            },
+            "type": "array",
+            "title": "Declined Activities",
+            "description": "Activities the user has declined in this interaction (right to decline)."
+          },
+          "user_preferences": {
+            "items": {
+              "$ref": "#/components/schemas/UserPreference"
+            },
+            "type": "array",
+            "title": "User Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "robot_id",
+          "event"
+        ],
+        "title": "Context",
+        "description": "Everything ``decide`` needs. The engine reads nothing else."
+      },
+      "ContextChanges": {
+        "properties": {
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user_emotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Emotion"
+          },
+          "robot_emotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robot Emotion"
+          },
+          "robot_states": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robot States"
+          },
+          "declined_activities": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Activity"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declined Activities"
+          },
+          "user_preferences": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UserPreference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ContextChanges",
+        "description": "Fields to change for a what-if question. Fields left out keep their value."
+      },
+      "Decision": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version",
+            "default": "1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "no_feasible_strategy",
+              "all_vetoed"
+            ],
+            "title": "Status"
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Candidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caution_flags": {
+            "items": {
+              "$ref": "#/components/schemas/RuleFiring"
+            },
+            "type": "array",
+            "title": "Caution Flags"
+          },
+          "robot_emotion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedEmotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/Trace"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "chosen",
+          "caution_flags",
+          "robot_emotion",
+          "alternatives",
+          "summary",
+          "trace"
+        ],
+        "title": "Decision",
+        "description": "The engine's answer: which strategy, why, and what else was considered."
+      },
+      "DecisionDiff": {
+        "properties": {
+          "chosen_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen Before"
+          },
+          "chosen_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen After"
+          },
+          "chosen_changed": {
+            "type": "boolean",
+            "title": "Chosen Changed"
+          },
+          "newly_excluded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Newly Excluded"
+          },
+          "no_longer_excluded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "No Longer Excluded"
+          },
+          "added_candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added Candidates"
+          },
+          "removed_candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chosen_before",
+          "chosen_after",
+          "chosen_changed",
+          "newly_excluded",
+          "no_longer_excluded",
+          "added_candidates",
+          "removed_candidates"
+        ],
+        "title": "DecisionDiff"
+      },
+      "Edge": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "end": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Properties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "type",
+          "end"
+        ],
+        "title": "Edge"
+      },
+      "EmotionalLoad": {
+        "type": "string",
+        "enum": [
+          "positive",
+          "negative",
+          "neutral"
+        ],
+        "title": "EmotionalLoad"
+      },
+      "ErrorBody": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorBody"
+      },
+      "EventContext": {
+        "type": "string",
+        "enum": [
+          "health",
+          "daily_living",
+          "family",
+          "social",
+          "leisure",
+          "other"
+        ],
+        "title": "EventContext",
+        "description": "Situational contexts for events and experiences of an assistive robot."
+      },
+      "EventInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Type",
+            "description": "Id of an Event in the graph, e.g. 'user_requests_help'."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Situational context; defaults to the event's default_context."
+          },
+          "target_activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Activity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The activity the event is about, e.g. the activity the user declined."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "EventInput",
+        "description": "What the robot observed."
+      },
+      "ExperienceInput": {
+        "properties": {
+          "robot_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Robot Id"
+          },
+          "event_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Event Type"
+          },
+          "strategy_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Strategy Id"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "emotional_load": {
+            "$ref": "#/components/schemas/EmotionalLoad"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to the event's default_context."
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At",
+            "description": "ISO-8601 time, supplied by the caller."
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Omit to derive a stable id from the content; recording the same experience twice is a no-op."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "robot_id",
+          "event_type",
+          "strategy_id",
+          "outcome",
+          "emotional_load",
+          "description"
+        ],
+        "title": "ExperienceInput",
+        "description": "A finished interaction, archived as an Experience node."
+      },
+      "ExperienceRecorded": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          },
+          "robot_id": {
+            "type": "string",
+            "title": "Robot Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "strategy_id": {
+            "type": "string",
+            "title": "Strategy Id"
+          },
+          "context": {
+            "type": "string",
+            "title": "Context"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "robot_id",
+          "event_type",
+          "strategy_id",
+          "context",
+          "outcome"
+        ],
+        "title": "ExperienceRecorded"
+      },
+      "ExplainRequest": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "strategy_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Strategy Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context",
+          "strategy_id"
+        ],
+        "title": "ExplainRequest"
+      },
+      "Explanation": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "chosen",
+              "ranked",
+              "excluded",
+              "not_a_candidate"
+            ],
+            "title": "Status"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/PathwayHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          },
+          "firings": {
+            "items": {
+              "$ref": "#/components/schemas/RuleFiring"
+            },
+            "type": "array",
+            "title": "Firings"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "decision_status": {
+            "type": "string",
+            "title": "Decision Status"
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "status",
+          "rank",
+          "hits",
+          "firings",
+          "summary",
+          "decision_status",
+          "chosen"
+        ],
+        "title": "Explanation",
+        "description": "Why, or why not, one strategy for a context."
+      },
+      "FeasibilityEntry": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "caution",
+              "excluded"
+            ],
+            "title": "Verdict"
+          },
+          "firings": {
+            "items": {
+              "$ref": "#/components/schemas/RuleFiring"
+            },
+            "type": "array",
+            "title": "Firings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "verdict",
+          "firings"
+        ],
+        "title": "FeasibilityEntry"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version"
+        ],
+        "title": "Health"
+      },
+      "JudgeVerdict": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "approved"
+        ],
+        "title": "JudgeVerdict",
+        "description": "A caller-side judge's verdict on one candidate. A judge can only veto."
+      },
+      "NodeRef": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "id"
+        ],
+        "title": "NodeRef"
+      },
+      "Ordering": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys"
+          },
+          "ranked": {
+            "items": {
+              "$ref": "#/components/schemas/RankEntry"
+            },
+            "type": "array",
+            "title": "Ranked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "keys",
+          "ranked"
+        ],
+        "title": "Ordering"
+      },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "declined",
+          "ignored"
+        ],
+        "title": "Outcome"
+      },
+      "PathwayHit": {
+        "properties": {
+          "pathway": {
+            "type": "string",
+            "enum": [
+              "emotion",
+              "interest",
+              "experience"
+            ],
+            "title": "Pathway"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "user_emotion",
+              "robot_emotion",
+              "interest",
+              "experience"
+            ],
+            "title": "Via"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pathway",
+          "via",
+          "strategy",
+          "path"
+        ],
+        "title": "PathwayHit",
+        "description": "One query result: a strategy and the graph path that produced it."
+      },
+      "PreferenceStrength": {
+        "type": "string",
+        "enum": [
+          "avoid",
+          "dislike"
+        ],
+        "title": "PreferenceStrength",
+        "description": "``avoid`` hard-excludes; ``dislike`` keeps the strategy with a caution flag."
+      },
+      "RankEntry": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "caution_severity": {
+            "type": "integer",
+            "title": "Caution Severity"
+          },
+          "pathway_count": {
+            "type": "integer",
+            "title": "Pathway Count"
+          },
+          "concerned_goals_served": {
+            "type": "integer",
+            "title": "Concerned Goals Served"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "rank",
+          "caution_severity",
+          "pathway_count",
+          "concerned_goals_served"
+        ],
+        "title": "RankEntry"
+      },
+      "Resolved": {
+        "properties": {
+          "robot": {
+            "$ref": "#/components/schemas/ResolvedRobot"
+          },
+          "event": {
+            "$ref": "#/components/schemas/ResolvedEvent"
+          },
+          "user_emotion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedEmotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "robot_emotion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedEmotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active_states": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Active States"
+          },
+          "state_source": {
+            "type": "string",
+            "enum": [
+              "context",
+              "graph"
+            ],
+            "title": "State Source"
+          },
+          "triggering_interests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Triggering Interests",
+            "description": "Active interests that triggered a strategy."
+          },
+          "declined_activities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Declined Activities"
+          },
+          "user_preferences": {
+            "items": {
+              "$ref": "#/components/schemas/UserPreference"
+            },
+            "type": "array",
+            "title": "User Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "robot",
+          "event",
+          "user_emotion",
+          "robot_emotion",
+          "active_states",
+          "state_source",
+          "triggering_interests",
+          "declined_activities",
+          "user_preferences"
+        ],
+        "title": "Resolved"
+      },
+      "ResolvedEmotion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "intensity": {
+            "type": "string",
+            "title": "Intensity"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "context",
+              "appraisal"
+            ],
+            "title": "Source"
+          },
+          "expanded_to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Expanded To",
+            "description": "Basic emotions reached one hop away (intensity variant or dyad)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "intensity",
+          "kind",
+          "source"
+        ],
+        "title": "ResolvedEmotion"
+      },
+      "ResolvedEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "context": {
+            "type": "string",
+            "title": "Context"
+          },
+          "context_source": {
+            "type": "string",
+            "enum": [
+              "context",
+              "default"
+            ],
+            "title": "Context Source"
+          },
+          "target_activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Activity"
+          },
+          "concerns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Concerns"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "actor",
+          "context",
+          "context_source",
+          "target_activity",
+          "concerns"
+        ],
+        "title": "ResolvedEvent"
+      },
+      "ResolvedRobot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "personality": {
+            "type": "string",
+            "title": "Personality"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Capabilities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "personality",
+          "capabilities"
+        ],
+        "title": "ResolvedRobot"
+      },
+      "RobotStateResult": {
+        "properties": {
+          "robot_id": {
+            "type": "string",
+            "title": "Robot Id"
+          },
+          "previous": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Previous"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "States"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "robot_id",
+          "previous",
+          "states"
+        ],
+        "title": "RobotStateResult"
+      },
+      "RobotView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "personality": {
+            "type": "string",
+            "title": "Personality"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Capabilities"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "States"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "personality",
+          "capabilities",
+          "states"
+        ],
+        "title": "RobotView"
+      },
+      "RuleFiring": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "enum": [
+              "maladaptive",
+              "missing_capability",
+              "state_limit",
+              "right_to_decline",
+              "user_preference"
+            ],
+            "title": "Rule"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "exclude",
+              "caution"
+            ],
+            "title": "Effect"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule",
+          "effect",
+          "detail"
+        ],
+        "title": "RuleFiring",
+        "description": "A feasibility rule that fired for a strategy."
+      },
+      "StateRequest": {
+        "properties": {
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "States",
+            "description": "The complete set of active RobotState ids."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "states"
+        ],
+        "title": "StateRequest"
+      },
+      "StrategyKind": {
+        "type": "string",
+        "enum": [
+          "encouragement",
+          "reminder",
+          "reassurance",
+          "suggestion",
+          "help_offer",
+          "companionship",
+          "acknowledgement",
+          "check_in"
+        ],
+        "title": "StrategyKind"
+      },
+      "Trace": {
+        "properties": {
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/Resolved"
+          },
+          "pathways": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/PathwayHit"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Pathways"
+          },
+          "union": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Union"
+          },
+          "feasibility": {
+            "items": {
+              "$ref": "#/components/schemas/FeasibilityEntry"
+            },
+            "type": "array",
+            "title": "Feasibility"
+          },
+          "ordering": {
+            "$ref": "#/components/schemas/Ordering"
+          },
+          "judge": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/JudgeVerdict"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Judge"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "engine_version",
+          "inputs",
+          "resolved",
+          "pathways",
+          "union",
+          "feasibility",
+          "ordering"
+        ],
+        "title": "Trace"
+      },
+      "UserPreference": {
+        "properties": {
+          "activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Activity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strategy_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrategyKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strength": {
+            "$ref": "#/components/schemas/PreferenceStrength"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strength"
+        ],
+        "title": "UserPreference",
+        "description": "A user preference about an activity or a kind of strategy.\n\n``avoid`` hard-excludes matching strategies; ``dislike`` keeps them with a\ncaution flag. Give exactly one of ``activity`` and ``strategy_kind``."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WhatIf": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "hypothetical": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "changed_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed Fields"
+          },
+          "diff": {
+            "$ref": "#/components/schemas/DecisionDiff"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "baseline",
+          "hypothetical",
+          "changed_fields",
+          "diff"
+        ],
+        "title": "WhatIf",
+        "description": "A hypothetical decision next to the baseline. Nothing is written."
+      },
+      "WhatIfRequest": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/ContextChanges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context",
+          "changes"
+        ],
+        "title": "WhatIfRequest"
+      }
+    }
+  }
+}
