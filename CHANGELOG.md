@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). The Python package (`contextcue`) and the TypeScript client (`contextcue-client`) share version numbers.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-16
+
+First release.
+
+### Ontology and data
+- Robot-centred ontology in Owlready2 with eight classes: Robot, Interest, Goal, Experience, RobotState, Event, Emotion and CommunicationStrategy. Attributes are typed, admissible values sit in OWL `DataOneOf` ranges, and object properties are mapped to Neo4j relationship types. `contextcue export-owl` writes it as OWL.
+- Synthetic seed of an assistive robot ("Aria") supporting an older adult: the 32 Plutchik emotions with their structure, 21 strategies (2 maladaptive), 9 event types with OCC-style appraisal, 6 robot states with their limits, and 13 past experiences. No real user data.
+
+### Engine
+- `decide(context)` runs three pathway queries (emotion, interest, experience/context), takes their union, filters it and orders it, and returns a typed `Decision` with a structured JSON trace.
+- Feasibility: hard exclusion of maladaptive strategies, missing capabilities, complete state limits, declined activities (the right to decline) and avoided preferences; caution flags for partial and significant limits and for disliked preferences.
+- A stable, documented ordering replaces the paper's random draw, and an optional veto-only judge hook replaces the LLM judge.
+- `explain` (why or why not), `what_if` (two decisions and their diff, no writes), and the enrichment writes `record_experience` and `set_robot_state`.
+- Deterministic: the same context on the same graph gives byte-identical canonical JSON, and the Neo4j and in-memory stores agree.
+
+### Interfaces
+- Command line: `seed`, `demo`, `decide`, `explain`, `schema`, `export-owl`, `serve`.
+- FastAPI server (`[server]` extra) with a committed OpenAPI schema and an optional bearer token.
+- MCP server (`[mcp]` extra) with five tools: three read-only, two enrichment writes. No raw graph access.
+- TypeScript client `contextcue-client` with no runtime dependencies.
+- Docker image for the server, and a compose stack with Neo4j.
+
+### Quality
+- 214 pytest tests (ontology, seed, each pathway, feasibility, the decline constraint, determinism, enrichment, server, MCP, packaging) and 15 TypeScript tests. CI covers Python 3.11 to 3.13 with a Neo4j service, the wheel, the TypeScript client and the compose stack.
+- Evaluation script measuring query and decision latency on the seeded graph, a 5,940-context constraint sweep, and coverage.
+
+[Unreleased]: https://github.com/Syf-Almjd/ContextCue/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Syf-Almjd/ContextCue/releases/tag/v0.1.0
