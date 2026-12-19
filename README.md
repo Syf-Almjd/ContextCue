@@ -229,6 +229,10 @@ console.log(d.chosen?.id, d.caution_flags);
 
 See [packages/contextcue-js/README.md](packages/contextcue-js/README.md).
 
+## Agent layer (OCC and LLM)
+
+The optional `contextcue.agent` package (`pip install "contextcue[llm]"`) puts a language layer around the engine. An LLM reads the situation from what the user says. Deterministic OCC rules appraise it to get the robot's emotion. The LLM then chooses among the engine's feasible candidates and writes the reply with an explanation grounded in the trace. The engine stays the safety layer. Try `contextcue-agent --store memory demo`; the details are in [docs/agent.md](docs/agent.md).
+
 ## Deviations from the paper
 
 | Paper | ContextCue | Why |

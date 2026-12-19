@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Agent layer
+- `contextcue.agent` (`[llm]` extra): an LLM and the OCC model on top of the engine, which the core never imports.
+- OCC appraisal with deterministic rules: consequences of events against the robot's goals (joy, distress, hope, fear), consequences for the user (happy-for, pity), actions against the robot's standards (pride, shame, admiration, reproach) and their compounds. Intensity from degree, goal priority and likelihood, mapped to the 32 Plutchik emotions and passed to the engine as the robot's emotion.
+- LLM steps with validation, one retry and fallbacks: extraction of the situation from the user's text, choice among the engine's feasible candidates (ties included), and a reply with an explanation grounded in the trace.
+- `Agent.feedback` records a finished turn as an Experience.
+- Gemini client and a scripted client for tests; `contextcue-agent demo | say`.
+- See [docs/agent.md](docs/agent.md).
+
 ## [0.1.0] - 2026-12-16
 
 First release.

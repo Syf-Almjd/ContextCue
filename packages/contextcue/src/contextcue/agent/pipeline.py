@@ -1,0 +1,219 @@
+"""One agent turn: read, appraise, decide, choose, speak.
+
+::
+
+    user text ──► extract (LLM) ──► OCC appraisal (rules) ──► engine.decide (graph)
+                                                                   │
+              reply + explanation (LLM) ◄── select among the best feasible (LLM)
+
+The engine stays the safety layer: it alone decides which strategies are
+feasible, and the LLM only chooses among them. Everything a turn computed,
+including each LLM exchange, is in the returned :class:`AgentTurn`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from contextcue.agent.appraisal import AppraisalFrame, AppraisalResult, appraise
+from contextcue.agent.config import AgentConfig
+from contextcue.agent.llm import CallLog, LLMCall, LLMClient
+from contextcue.agent.steps import Extraction, Narration, Selection, explanation_facts, extract, narrate, select
+from contextcue.engine import Engine
+from contextcue.models import (
+    Candidate,
+    Context,
+    Decision,
+    EventInput,
+    ExperienceInput,
+    ExperienceRecorded,
+    UserPreference,
+)
+from contextcue.vocabulary import EmotionalLoad, Outcome
+
+
+class LLMExchange(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    task: str
+    attempt: int
+    prompt: str
+    response: str
+
+
+class AgentTurn(BaseModel):
+    """Everything one turn computed, in order."""
+
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
+
+    text: str | None
+    extraction: Extraction | None
+    appraisal: AppraisalResult | None
+    robot_emotion_source: Literal["occ_appraisal", "graph_elicits", "none"]
+    context: Context
+    decision: Decision
+    selection: Selection | None
+    strategy: Candidate | None
+    reply: str
+    explanation: str
+    facts: list[str]
+    llm: str | None
+    exchanges: list[LLMExchange]
+
+
+def _exchanges(calls: list[LLMCall]) -> list[LLMExchange]:
+    return [LLMExchange(task=c.task, attempt=c.attempt, prompt=c.prompt, response=c.response) for c in calls]
+
+
+class Agent:
+    """The LLM layer on top of the engine."""
+
+    def __init__(self, engine: Engine, llm: LLMClient | None = None, config: AgentConfig | None = None) -> None:
+        self.engine = engine
+        self.llm = llm
+        self.config = config or AgentConfig.from_seed()
+
+    # ------------------------------------------------------------------ turns
+
+    def respond(
+        self,
+        text: str,
+        *,
+        observations: Sequence[str] = (),
+        robot_states: list[str] | None = None,
+        declined_activities: Sequence[str] = (),
+        user_preferences: Sequence[UserPreference | Mapping[str, Any]] = (),
+    ) -> AgentTurn:
+        """A full turn from what the user said. Needs an LLM."""
+        if self.llm is None:
+            raise ValueError("respond() needs an LLM; use decide() with a structured event and frame instead")
+        log = CallLog()
+        ext = extract(self.llm, self.config, text, list(observations), log)
+        declined = sorted({*declined_activities, *ext.declined_activities})
+        return self._turn(
+            text=text,
+            extraction=ext,
+            event=EventInput.model_validate({"type": ext.event_type, "target_activity": ext.target_activity}),
+            frame=ext.appraisal,
+            user_emotion=ext.user_emotion,
+            robot_states=robot_states,
+            declined_activities=declined,
+            user_preferences=user_preferences,
+            situation=ext.reading,
+            log=log,
+        )
+
+    def decide(
+        self,
+        event: EventInput | Mapping[str, Any],
+        frame: AppraisalFrame | Mapping[str, Any] | None = None,
+        *,
+        user_emotion: str | None = None,
+        robot_states: list[str] | None = None,
+        declined_activities: Sequence[str] = (),
+        user_preferences: Sequence[UserPreference | Mapping[str, Any]] = (),
+        text: str | None = None,
+    ) -> AgentTurn:
+        """A turn from a structured situation, e.g. set in the interface. The LLM is optional.
+
+        Without ``frame`` the robot's emotion comes from the graph (``ELICITS``).
+        """
+        ev = event if isinstance(event, EventInput) else EventInput.model_validate(event)
+        fr = frame if frame is None or isinstance(frame, AppraisalFrame) else AppraisalFrame.model_validate(frame)
+        return self._turn(
+            text=text,
+            extraction=None,
+            event=ev,
+            frame=fr,
+            user_emotion=user_emotion,
+            robot_states=robot_states,
+            declined_activities=list(declined_activities),
+            user_preferences=user_preferences,
+            situation=text or f"event {ev.type}",
+            log=CallLog(),
+        )
+
+    def feedback(
+        self, turn: AgentTurn, outcome: Outcome | str, emotional_load: EmotionalLoad | str
+    ) -> ExperienceRecorded | None:
+        """Archive the turn as an Experience once the user's reaction is known (Situation -> Experience)."""
+        if turn.strategy is None:
+            return None
+        description = (turn.text or turn.decision.trace.resolved.event.name)[:500]
+        return self.engine.record_experience(
+            ExperienceInput(
+                robot_id=turn.context.robot_id,
+                event_type=turn.context.event.type,
+                strategy_id=turn.strategy.id,
+                outcome=Outcome(outcome),
+                emotional_load=EmotionalLoad(emotional_load),
+                description=description,
+                context=turn.context.event.context,
+            )
+        )
+
+    # ------------------------------------------------------------------ steps
+
+    def _turn(
+        self,
+        *,
+        text: str | None,
+        extraction: Extraction | None,
+        event: EventInput,
+        frame: AppraisalFrame | None,
+        user_emotion: str | None,
+        robot_states: list[str] | None,
+        declined_activities: Sequence[str],
+        user_preferences: Sequence[UserPreference | Mapping[str, Any]],
+        situation: str,
+        log: CallLog,
+    ) -> AgentTurn:
+        cfg = self.config
+        appraisal = appraise(frame, cfg.goal_priorities, cfg.standards) if frame is not None else None
+        robot_emotion = appraisal.robot_emotion if appraisal else None
+
+        context = Context.model_validate(
+            {
+                "robot_id": cfg.robot_id,
+                "event": event,
+                "user_emotion": user_emotion,
+                "robot_emotion": robot_emotion,
+                "robot_states": robot_states,
+                "declined_activities": list(declined_activities),
+                "user_preferences": list(user_preferences),
+            }
+        )
+        decision = self.engine.decide(context)
+        if robot_emotion:
+            source: Literal["occ_appraisal", "graph_elicits", "none"] = "occ_appraisal"
+        elif decision.robot_emotion:
+            source = "graph_elicits"
+        else:
+            source = "none"
+
+        selection = select(self.llm, cfg, decision, appraisal, situation, log)
+        strategy = None
+        if selection is not None:
+            pool = ([decision.chosen] if decision.chosen else []) + decision.alternatives
+            strategy = next(c for c in pool if c.id == selection.strategy)
+        facts = explanation_facts(decision, appraisal, selection)
+        narration: Narration = narrate(self.llm, cfg, text, facts, strategy, log)
+
+        return AgentTurn(
+            text=text,
+            extraction=extraction,
+            appraisal=appraisal,
+            robot_emotion_source=source,
+            context=context,
+            decision=decision,
+            selection=selection,
+            strategy=strategy,
+            reply=narration.reply,
+            explanation=narration.explanation,
+            facts=facts,
+            llm=self.llm.name if self.llm else None,
+            exchanges=_exchanges(log.calls),
+        )
