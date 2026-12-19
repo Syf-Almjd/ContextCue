@@ -31,6 +31,7 @@ class EventInfo(BaseModel):
     name: str
     actor: str
     default_context: str
+    concerns: list[str] = Field(default_factory=list, description="Goals the event bears on (CONCERNS).")
 
 
 class AgentConfig(BaseModel):
@@ -61,13 +62,18 @@ class AgentConfig(BaseModel):
         """The configuration matching the synthetic seed (robot Aria)."""
         from contextcue.seed import EVENTS, GOALS, ROBOT_ID, ROBOTS, seed_dataset
 
+        dataset = seed_dataset()
+        concerns: dict[str, list[str]] = {}
+        for rel in dataset.relationships:
+            if rel[0] == "CONCERNS":
+                concerns.setdefault(rel[1], []).append(rel[2])
         robot = next(r for r in ROBOTS if r["id"] == ROBOT_ID)
         data: dict[str, object] = {
             "robot_id": ROBOT_ID,
             "robot_name": robot["name"],
             "goals": [GoalInfo(**g) for g in GOALS],
-            "events": [EventInfo(**e) for e in EVENTS],
-            "emotions": [e["id"] for e in seed_dataset().individuals["Emotion"]],
+            "events": [EventInfo(**e, concerns=sorted(concerns.get(e["id"], []))) for e in EVENTS],
+            "emotions": [e["id"] for e in dataset.individuals["Emotion"]],
         }
         data.update(overrides)
         return cls.model_validate(data)

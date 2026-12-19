@@ -273,3 +273,13 @@ def test_gemini_client_needs_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(ValueError):
         GeminiClient()
+
+
+def test_extraction_prompt_lists_the_goals_each_event_concerns() -> None:
+    from contextcue.agent.steps import _extract_prompt
+
+    cfg = AgentConfig.from_seed()
+    loneliness = next(e for e in cfg.events if e.id == "user_expresses_loneliness")
+    assert loneliness.concerns == ["goal_social_engagement", "goal_well_being"]
+    prompt = _extract_prompt(cfg, "My daughter has not called for days.", [])
+    assert '"concerns"' in prompt and "goal_social_engagement" in prompt

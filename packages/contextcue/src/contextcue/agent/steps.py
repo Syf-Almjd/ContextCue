@@ -53,12 +53,17 @@ Then appraise it from the robot's point of view, following the OCC model of emot
 - user_fortune: whether the event is good or bad for the user;
 - agent: who caused the event (user, robot or environment);
 - standards: whether the agent's action upholds or violates the robot's standards.
+How to choose the event type: when several fit, pick the most specific one, the one that names the cause of
+what the user feels (for example, missing family or friends is loneliness rather than generic sadness).
+How to fill goal_effects: list every goal the event bears on, not only the most obvious one; each event type
+lists the goals it usually concerns, and you may add others the text supports.
+The user may write in any language; ids stay as listed.
 Only use the ids listed below. Leave out what the text does not support; do not invent facts."""
 
 
 def _extract_prompt(cfg: AgentConfig, text: str, observations: list[str]) -> str:
     catalogue = {
-        "event_types": [{"id": e.id, "name": e.name, "actor": e.actor} for e in cfg.events],
+        "event_types": [{"id": e.id, "name": e.name, "actor": e.actor, "concerns": e.concerns} for e in cfg.events],
         "goals": [{"id": g.id, "priority": g.priority, "description": g.description} for g in cfg.goals],
         "standards": [{"id": s.id, "description": s.description} for s in cfg.standards],
         "activities": cfg.activities,
@@ -145,7 +150,9 @@ _SELECT_SYSTEM = """You are the decision module of {robot}, a social robot that 
 A symbolic engine has already filtered the robot's communication strategies: every candidate below is safe and
 feasible. Choose the one that best fits the situation, using the robot's OCC appraisal (its emotion, the goals at
 stake, the user's fortune and the standards involved) and the user's emotion. Respect the user's right to decline.
-Prefer the engine's ranking unless the appraisal gives a clear reason to choose differently."""
+When the situation names a cause (a person, an activity, a need), prefer the candidate that addresses that cause
+over a generic distraction. Otherwise prefer the engine's ranking unless the appraisal gives a clear reason to
+choose differently."""
 
 
 def _candidate_view(c: Candidate) -> dict[str, object]:
