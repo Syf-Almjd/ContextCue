@@ -1,0 +1,62 @@
+"""The agent layer: an LLM and the OCC model on top of the ContextCue engine.
+
+The core engine is deterministic and has no language layer. This package adds
+what sits around it in a running robot:
+
+- reading the situation from what the user says (LLM);
+- appraising it with the OCC rules to get the robot's emotion (deterministic);
+- letting the LLM choose among the engine's feasible candidates;
+- writing the robot's reply and an explanation grounded in the trace (LLM).
+
+The core never imports this package (``tests/test_package.py`` checks it).
+
+    >>> from contextcue import Engine, MemoryStore
+    >>> from contextcue.agent import Agent
+    >>> agent = Agent(Engine(MemoryStore.from_seed()))          # no LLM: structured input only
+    >>> turn = agent.decide({"type": "user_missed_medication"}, {
+    ...     "goal_effects": [{"goal": "goal_well_being", "effect": "hinders", "degree": "strong"}],
+    ...     "prospect": "future", "likelihood": "medium"})
+    >>> turn.appraisal.dominant.type, turn.appraisal.robot_emotion
+    ('fear', 'fear')
+"""
+
+from __future__ import annotations
+
+from contextcue.agent.appraisal import (
+    DEFAULT_STANDARDS,
+    OCC_TO_PLUTCHIK,
+    AppraisalFrame,
+    AppraisalResult,
+    GoalEffect,
+    OCCEmotion,
+    Standard,
+    StandardJudgement,
+    appraise,
+)
+from contextcue.agent.config import AgentConfig
+from contextcue.agent.llm import GeminiClient, LLMClient, LLMOutputError, ScriptedLLM, llm_from_env
+from contextcue.agent.pipeline import Agent, AgentTurn
+from contextcue.agent.steps import Extraction, Narration, Selection
+
+__all__ = [
+    "DEFAULT_STANDARDS",
+    "OCC_TO_PLUTCHIK",
+    "Agent",
+    "AgentConfig",
+    "AgentTurn",
+    "AppraisalFrame",
+    "AppraisalResult",
+    "Extraction",
+    "GeminiClient",
+    "GoalEffect",
+    "LLMClient",
+    "LLMOutputError",
+    "Narration",
+    "OCCEmotion",
+    "ScriptedLLM",
+    "Selection",
+    "Standard",
+    "StandardJudgement",
+    "appraise",
+    "llm_from_env",
+]
