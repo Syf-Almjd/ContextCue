@@ -85,7 +85,7 @@ GEMINI_API_KEY=... contextcue-agent --store memory --language Italian say "Oggi 
 contextcue-agent --store memory demo --json     # the full turn: extraction, appraisal, decision, LLM exchanges
 ```
 
-The model is `gemini-2.5-flash` by default; set `CONTEXTCUE_GEMINI_MODEL` to change it. Any other provider only needs the `LLMClient` protocol, a single `generate(task, system, prompt, json_mode)` method.
+The model is `gemini-3.5-flash-lite` by default; set `CONTEXTCUE_GEMINI_MODEL` to change it. Any other provider only needs the `LLMClient` protocol, a single `generate(task, system, prompt, json_mode)` method.
 
 From Python:
 
